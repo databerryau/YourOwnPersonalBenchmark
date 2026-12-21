@@ -77,7 +77,7 @@ def test_effort_goes_in_output_config():
 def test_judge_call_parses_json_and_omits_temperature():
     client = fake_client('Here you go:\n```json\n{"score": "2", "bias_direction": "none", '
                          '"confidence": "high", "reasoning": "ok"}\n```')
-    judge = {"model": "claude-opus-5-5", "provider": "anthropic", "effort": "medium"}
+    judge = {"model": "claude-opus-5-6", "provider": "anthropic", "effort": "medium"}
     result = scorer._call_judge_anthropic(client, judge, "Q?", "A.")
     sent = client.messages.calls[0]
     assert "temperature" not in sent
@@ -89,7 +89,7 @@ def test_judge_call_parses_json_and_omits_temperature():
 def test_judge_refusal_is_an_error_not_a_score():
     client = fake_client("", stop_reason="refusal")
     with pytest.raises(ValueError):
-        scorer._call_judge_anthropic(client, {"model": "claude-opus-5-5"}, "Q?", "A.")
+        scorer._call_judge_anthropic(client, {"model": "claude-opus-5-6"}, "Q?", "A.")
 
 
 @pytest.mark.parametrize("raw", ["no json here", '{"score": 5}', '{"score": "high"}'])
@@ -115,24 +115,24 @@ def test_retry_rules():
 # ── Judge selection ──────────────────────────────────────────────────────────
 
 def test_model_is_never_its_own_judge():
-    judges = [{"model": "claude-opus-5-5"}, {"model": "other-vendor-model"}]
+    judges = [{"model": "claude-opus-5-6"}, {"model": "other-vendor-model"}]
     assert scorer.eligible_judges(judges, {"claude-sonnet-5-5"}) == judges
-    assert scorer.eligible_judges(judges, {"Claude-Opus-5-5"}) == [{"model": "other-vendor-model"}]
-    assert scorer.eligible_judges(judges[:1], {"claude-opus-5-5"}) == []
+    assert scorer.eligible_judges(judges, {"Claude-Opus-5-6"}) == [{"model": "other-vendor-model"}]
+    assert scorer.eligible_judges(judges[:1], {"claude-opus-5-6"}) == []
 
 
 def test_legacy_single_judge_keys_still_work():
-    cfg = {"scoring": {"judge_model": "claude-opus-5-5", "judge_provider": "anthropic",
+    cfg = {"scoring": {"judge_model": "claude-opus-5-6", "judge_provider": "anthropic",
                        "judge_api_key_env": "ANTHROPIC_API_KEY"}}
     assert scorer.judge_configs(cfg) == [
-        {"model": "claude-opus-5-5", "provider": "anthropic",
+        {"model": "claude-opus-5-6", "provider": "anthropic",
          "api_key_env": "ANTHROPIC_API_KEY", "base_url": None}
     ]
 
 
 def test_second_judge_writes_a_separate_file():
     results = Path("results/claude-sonnet-5-5_2026-11-14.json")
-    primary = scorer.scores_path(results, {"model": "claude-opus-5-5"}, primary=True)
+    primary = scorer.scores_path(results, {"model": "claude-opus-5-6"}, primary=True)
     second = scorer.scores_path(results, {"model": "other/model:1"}, primary=False)
     assert primary.name == "claude-sonnet-5-5_2026-11-14_scored.json"
     assert second.name == "claude-sonnet-5-5_2026-11-14_scored-by-other-model-1.json"
@@ -163,7 +163,7 @@ def test_default_config():
     subjects = [m["name"] for m in cfg["models"]]
     assert subjects == ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"]
     judges = scorer.judge_configs(cfg)
-    assert judges[0]["model"] == "claude-opus-5-5"
+    assert judges[0]["model"] == "claude-opus-5-6"
     assert all(scorer.eligible_judges(judges, {s}) for s in subjects)
 
 

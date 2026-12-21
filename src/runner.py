@@ -94,7 +94,7 @@ def _make_client(model_cfg: dict):
 def _temperature_for(model_cfg: dict, settings: dict) -> float | None:
     """Temperature to send, or None to leave it out.
 
-    Current Claude models reject `temperature` (Opus 5.5 and Fable 5.2 reject
+    Current Claude models reject `temperature` (Opus 5.6 and Fable 5.2 reject
     any value), so Anthropic models only get one if their config entry sets it.
     """
     if "temperature" in model_cfg:

@@ -117,7 +117,7 @@ models:
 
 scoring:
   judges:                      # first judge that isn't the model under test is used
-    - model: claude-opus-5-5
+    - model: claude-opus-5-6
       provider: anthropic
       api_key_env: ANTHROPIC_API_KEY
 ```

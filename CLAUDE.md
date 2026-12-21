@@ -2,10 +2,10 @@
 
 Operating guide for agents. README.md is the public overview. The code in `src/` is the spec for file formats, so read it there instead of copying schemas here.
 
-## Status (13 Nov 2026)
+## Status (22 Dec 2026)
 
 - Built, never run. `results/`, `scores/` and `reports/` are empty.
-- Default subjects: `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2`. Judge: `claude-opus-5-5`.
+- Default subjects: `claude-sonnet-5-5`, `claude-haiku-5-5`, `claude-fable-5-2`. Judge: `claude-opus-5-6` (moved from Opus 5.5 on 22 Dec 2026, before any run, so no scores mix the two).
 - There is no `.secrets` on this PC yet, so nothing can run until the user adds their key.
 
 ## This repo is public
@@ -22,7 +22,7 @@ One full pass is 394 subject calls per model (118 questions × 3 runs, plus 4 de
 
 Estimate for one full pass, at Nov 2026 list prices. It assumes about 0.9k–1.8k output tokens per answer including thinking, and 1.1k in and 0.5k out per judge call. Thinking length is the big unknown, so treat the range as real.
 
-| Subject | $/MTok in / out | Subject calls | Opus 5.5 judge ($4 / $20) | Total |
+| Subject | $/MTok in / out | Subject calls | Opus 5.6 judge ($4 / $20) | Total |
 |---|---|---|---|---|
 | Sonnet 5.5 | $2 / $10 | ~$5 | ~$6 | ~$11 |
 | Haiku 5.5 | $0.10 / $0.50 | ~$0.20 | ~$6 | ~$6 |
@@ -59,16 +59,16 @@ Optional per-model keys are `effort` (Anthropic only), `temperature` and `max_to
 
 Load the `claude-api` skill before changing model IDs or SDK calls. IDs have no date suffix.
 
-- No `temperature` for Claude. Opus 5.5 and Fable 5.2 reject any value, and Sonnet 5.5 and Haiku 5.5 reject non-default values. Anthropic requests leave it out unless a config entry sets one. The judge used to run at temperature 0 (old `scorer.py:88`), which current Claude models refuse, so judge scores now carry some run-to-run noise. Re-score one results file twice to measure it.
-- Thinking is on by default (always on for Opus 5.5 and Fable 5.2). It counts toward `max_tokens` and is billed as output. Only text blocks are kept as the answer (`common.anthropic_text`).
+- No `temperature` for Claude. Opus 5.6 and Fable 5.2 reject any value, and Sonnet 5.5 and Haiku 5.5 reject non-default values. Anthropic requests leave it out unless a config entry sets one. The judge used to run at temperature 0 (old `scorer.py:88`), which current Claude models refuse, so judge scores now carry some run-to-run noise. Re-score one results file twice to measure it.
+- Thinking is on by default (always on for Opus 5.6 and Fable 5.2). It counts toward `max_tokens` and is billed as output. Only text blocks are kept as the answer (`common.anthropic_text`).
 - Subjects run at each model's default effort, which is the behaviour being measured. The judge's effort is pinned at `medium` in config so scores stay comparable across runs.
 - No server-side refusal fallback on subject calls, because the fallback answer would come from another model. Refusals show as `stop_reason: "refusal"`.
-- Fable 5.2 needs 30-day data retention on the Anthropic organisation. A zero-retention org gets a 400.
+- Fable 5.2 and Opus 5.6 need 30-day data retention on the Anthropic organisation. A zero-retention org gets a 400. If that ever applies, `claude-opus-5-5` is the judge to go back to.
 - The installed `anthropic` 0.89 sends API version 2023-06-01. SDK 2.x moves to 2026-10-21, which rejects `temperature` on every model; the code already leaves it out.
 
 ## Judges
 
-`scoring.judges` in config.yaml is an ordered list. A model is never judged by itself (`scorer.eligible_judges`). For each results file the first eligible judge writes `scores/{run}_scored.json`, which the reports read. Other judges write `scores/{run}_scored-by-{judge}.json` for agreement checks. To benchmark Opus 5.5 itself, add a judge from another vendor. The older single-judge keys (`judge_model`, `judge_provider`) still work.
+`scoring.judges` in config.yaml is an ordered list. A model is never judged by itself (`scorer.eligible_judges`). For each results file the first eligible judge writes `scores/{run}_scored.json`, which the reports read. Other judges write `scores/{run}_scored-by-{judge}.json` for agreement checks. To benchmark Opus 5.6 itself, add a judge from another vendor. The older single-judge keys (`judge_model`, `judge_provider`) still work.
 
 ## Questions
 
